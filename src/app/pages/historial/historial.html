@@ -1,0 +1,70 @@
+<div class="container-fluid px-0">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+      <h3 class="fw-bold mb-0">Historial de Proyectos y Operaciones</h3>
+      <small class="text-muted">Registro consolidado de diseños, accesorios contabilizados y presupuestos</small>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+      <label class="small fw-semibold mb-0">Filtrar estado:</label>
+      <select class="form-select form-select-sm w-auto" [(ngModel)]="filtroEstado" (change)="filtrar()">
+        <option value="TODOS">Todos</option>
+        @for (e of estados; track e) {
+          <option [value]="e">{{ e }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-dark">
+          <tr>
+            <th>Código</th>
+            <th>Fecha</th>
+            <th>Proyecto / Vivienda</th>
+            <th>Propietario</th>
+            <th class="text-center">Accesorios</th>
+            <th class="text-end">Total Estimado</th>
+            <th class="text-center">Estado</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (filtrados.length === 0) {
+            <tr>
+              <td colspan="8" class="text-center py-4 text-muted">No hay registros para el filtro seleccionado.</td>
+            </tr>
+          } @else {
+            @for (p of filtrados; track p.id) {
+              <tr>
+                <td class="font-monospace fw-semibold">{{ p.codigo }}</td>
+                <td>{{ p.fechaCreacion | date:'dd/MM/yyyy HH:mm' }}</td>
+                <td class="fw-semibold">{{ p.nombre }}</td>
+                <td>{{ p.propietario }}</td>
+                <td class="text-center">
+                  <span class="badge bg-secondary">{{ p.cantidadAccesorios || 0 }}</span>
+                </td>
+                <td class="text-end fw-bold text-success">
+                  {{ (p.totalEstimado || 0) | currency:'Bs. ':'symbol':'1.2-2' }}
+                </td>
+                <td class="text-center">
+                  <span class="badge" [ngClass]="badgeEstado(p.estado)">{{ p.estado }}</span>
+                </td>
+                <td class="text-end">
+                  <a [routerLink]="['/proyectos', p.id]" class="btn btn-sm btn-outline-primary me-1">
+                    <i class="bi bi-eye"></i> Detalle
+                  </a>
+                  <a [routerLink]="['/proyectos', p.id, 'editor']" class="btn btn-sm btn-warning">
+                    <i class="bi bi-rulers"></i> Plano
+                  </a>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

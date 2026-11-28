@@ -1,0 +1,49 @@
+<div class="card h-100 shadow-sm border-0 proyecto-tarjeta">
+  <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center py-2">
+    <span class="badge bg-dark font-monospace">{{ proyecto.codigo }}</span>
+    <span class="badge" [ngClass]="obtenerClaseEstado(proyecto.estado)">
+      {{ proyecto.estado }}
+    </span>
+  </div>
+
+  <div class="card-body">
+    <h5 class="card-title fw-bold text-dark mb-1">{{ proyecto.nombre | titlecase }}</h5>
+    <p class="text-muted small mb-2">
+      <i class="bi bi-person me-1"></i> {{ proyecto.propietario }}
+    </p>
+    <p class="text-muted small mb-3">
+      <i class="bi bi-geo-alt me-1"></i> {{ proyecto.direccion }}
+    </p>
+
+    <div class="row g-2 text-center bg-light rounded p-2 mb-2">
+      <div class="col-4 border-end">
+        <small class="text-muted d-block" style="font-size: 0.72rem;">Ambientes</small>
+        <span class="fw-bold">{{ proyecto.cantidadAmbientes }}</span>
+      </div>
+      <div class="col-4 border-end">
+        <small class="text-muted d-block" style="font-size: 0.72rem;">Superficie</small>
+        <span class="fw-bold">{{ proyecto.superficieAproximada | number:'1.0-2' }} m²</span>
+      </div>
+      <div class="col-4">
+        <small class="text-muted d-block" style="font-size: 0.72rem;">Accesorios</small>
+        <span class="fw-bold">{{ proyecto.cantidadAccesorios || 0 }}</span>
+      </div>
+    </div>
+
+    <small class="text-secondary d-block mt-2">
+      <i class="bi bi-calendar3 me-1"></i> Creado: {{ proyecto.fechaCreacion | date:'dd/MM/yyyy' }}
+    </small>
+  </div>
+
+  <div class="card-footer bg-white border-top d-flex gap-2 justify-content-between">
+    <button class="btn btn-outline-primary btn-sm flex-grow-1" (click)="verDetalle.emit(proyecto.id!)">
+      <i class="bi bi-eye me-1"></i> Detalle
+    </button>
+    <button class="btn btn-warning btn-sm fw-semibold flex-grow-1" (click)="abrirEditor.emit(proyecto.id!)">
+      <i class="bi bi-rulers me-1"></i> Plano 2D
+    </button>
+    <button class="btn btn-outline-danger btn-sm" title="Eliminar" (click)="eliminarProyecto.emit(proyecto)">
+      <i class="bi bi-trash"></i>
+    </button>
+  </div>
+</div>

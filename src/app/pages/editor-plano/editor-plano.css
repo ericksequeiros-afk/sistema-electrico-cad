@@ -1,0 +1,20 @@
+.lista-simbolos-scroll {
+  max-height: 330px;
+  overflow-y: auto;
+}
+
+.simbolo-item {
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.simbolo-item:hover {
+  background-color: #fef9c3 !important;
+  border-color: #eab308 !important;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}

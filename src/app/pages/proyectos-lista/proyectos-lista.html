@@ -1,0 +1,71 @@
+<div class="container-fluid px-0">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+      <h3 class="fw-bold mb-0">Proyectos Eléctricos</h3>
+      <small class="text-muted">Consulta, filtra y gestiona tus planos de instalaciones domiciliarias</small>
+    </div>
+    <a routerLink="/proyectos/nuevo" class="btn btn-warning fw-semibold">
+      <i class="bi bi-plus-lg me-1"></i> Registrar Nuevo Proyecto
+    </a>
+  </div>
+
+  <!-- Barra de búsqueda y filtros simultáneos -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-5">
+          <label class="form-label small fw-semibold">Buscar por nombre, código o propietario</label>
+          <div class="input-group">
+            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+            <input type="text" class="form-control" placeholder="Ej. Vivienda, PRJ-2026, Mamani..."
+                   [(ngModel)]="busquedaTexto" (input)="aplicarFiltros()">
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label small fw-semibold">Estado del proyecto</label>
+          <select class="form-select" [(ngModel)]="filtroEstado" (change)="aplicarFiltros()">
+            <option value="TODOS">Todos los estados</option>
+            @for (est of estados; track est) {
+              <option [value]="est">{{ est }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-md-2">
+          <label class="form-label small fw-semibold">Fecha de creación</label>
+          <input type="date" class="form-control" [(ngModel)]="filtroFecha" (change)="aplicarFiltros()">
+        </div>
+
+        <div class="col-12 col-md-2 d-grid">
+          <button class="btn btn-outline-secondary" (click)="limpiarFiltros()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Limpiar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Listado en tarjetas -->
+  @if (proyectosFiltrados.length === 0) {
+    <div class="text-center py-5 bg-white rounded shadow-sm">
+      <i class="bi bi-folder-x fs-1 text-muted"></i>
+      <h5 class="mt-2">No se encontraron proyectos con los filtros actuales</h5>
+      <button class="btn btn-sm btn-primary mt-2" (click)="limpiarFiltros()">Mostrar todos</button>
+    </div>
+  } @else {
+    <div class="row g-3">
+      @for (p of proyectosFiltrados; track p.id) {
+        <div class="col-12 col-md-6 col-xl-4">
+          <app-proyecto-card
+            [proyecto]="p"
+            (cambiarEstado)="cambiarEstado($event.id, $event.estado)"
+            (verDetalle)="irADetalle($event)"
+            (abrirEditor)="irAEditor($event)"
+            (eliminarProyecto)="confirmarEliminar($event)">
+          </app-proyecto-card>
+        </div>
+      }
+    </div>
+  }
+</div>

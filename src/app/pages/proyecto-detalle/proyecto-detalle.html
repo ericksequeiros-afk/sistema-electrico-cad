@@ -1,0 +1,168 @@
+<div class="container-fluid px-0">
+  @if (cargando) {
+    <div class="text-center py-5">
+      <div class="spinner-border text-warning" role="status"></div>
+      <p class="mt-2 text-muted">Cargando expediente técnico...</p>
+    </div>
+  } @else if (noEncontrado) {
+    <div class="alert alert-danger shadow-sm p-4 text-center">
+      <i class="bi bi-exclamation-triangle-fill fs-1 d-block mb-2"></i>
+      <h4>Proyecto no encontrado</h4>
+      <p>El identificador de proyecto solicitado no existe en la base de datos local.</p>
+      <a routerLink="/proyectos" class="btn btn-dark mt-2">
+        <i class="bi bi-arrow-left me-1"></i> Volver al listado de proyectos
+      </a>
+    </div>
+  } @else if (proyecto) {
+    @if (mensajeAccion) {
+      <div class="alert alert-success alert-dismissible fade show shadow-sm">
+        <i class="bi bi-check-circle-fill me-2"></i>{{ mensajeAccion }}
+      </div>
+    }
+
+    <!-- Cabecera del proyecto -->
+    <div class="card border-0 shadow-sm mb-4">
+      <div class="card-body p-4">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+          <div>
+            <div class="d-flex align-items-center gap-2 mb-1">
+              <span class="badge bg-dark font-monospace">{{ proyecto.codigo }}</span>
+              <span class="badge" [ngClass]="badgeEstado(proyecto.estado)">{{ proyecto.estado }}</span>
+              <small class="text-muted">Creado: {{ proyecto.fechaCreacion | date:'dd/MM/yyyy' }}</small>
+            </div>
+            <h3 class="fw-bold mb-1">{{ proyecto.nombre }}</h3>
+            <p class="text-muted mb-0">
+              <i class="bi bi-person me-1"></i>{{ proyecto.propietario }} &nbsp;|&nbsp;
+              <i class="bi bi-geo-alt me-1"></i>{{ proyecto.direccion }}
+            </p>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2">
+            <a [routerLink]="['/proyectos', proyecto.id, 'editor']" class="btn btn-warning fw-semibold">
+              <i class="bi bi-rulers me-1"></i> Abrir Editor CAD 2D
+            </a>
+            <a [routerLink]="['/proyectos', proyecto.id, 'calculo-material']" class="btn btn-primary fw-semibold">
+              <i class="bi bi-calculator me-1"></i> CALCULAR MATERIAL
+            </a>
+            @if (proyecto.estado !== 'Finalizado') {
+              <button class="btn btn-success" (click)="actualizarEstado('Finalizado')">
+                <i class="bi bi-check2-all me-1"></i> Marcar Finalizado
+              </button>
+            }
+            @if (proyecto.estado !== 'Cancelado') {
+              <button class="btn btn-outline-danger" (click)="actualizarEstado('Cancelado')">
+                <i class="bi bi-x-circle me-1"></i> Cancelar Proyecto
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edición rápida y resumen del plano -->
+    <div class="row g-4">
+      <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold">
+            <i class="bi bi-pencil-square me-2 text-warning"></i>Editar Información del Proyecto
+          </div>
+          <div class="card-body">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Nombre de la instalación</label>
+              <input type="text" class="form-control" [(ngModel)]="proyecto.nombre">
+            </div>
+            <div class="row g-2 mb-2">
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Propietario</label>
+                <input type="text" class="form-control" [(ngModel)]="proyecto.propietario">
+              </div>
+              <div class="col-6">
+                <label class="form-label small fw-semibold">Estado</label>
+                <select class="form-select" [(ngModel)]="proyecto.estado">
+                  @for (est of estados; track est) {
+                    <option [value]="est">{{ est }}</option>
+                  }
+                </select>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold">Dirección</label>
+              <input type="text" class="form-control" [(ngModel)]="proyecto.direccion">
+            </div>
+            <div class="mb-3">
+              <label class="form-label small fw-semibold">Descripción</label>
+              <textarea rows="2" class="form-control" [(ngModel)]="proyecto.descripcion"></textarea>
+            </div>
+            <div class="d-flex justify-content-between">
+              <button class="btn btn-outline-danger btn-sm" (click)="eliminarProyecto()">
+                <i class="bi bi-trash me-1"></i> Eliminar Proyecto
+              </button>
+              <button class="btn btn-dark btn-sm" (click)="guardarDatosGenerales()">
+                <i class="bi bi-save me-1"></i> Guardar Cambios
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumen técnico del plano en IndexedDB -->
+      <div class="col-12 col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-header bg-white fw-bold">
+            <i class="bi bi-diagram-3 me-2 text-primary"></i>Resumen Técnico del Plano Guardado
+          </div>
+          <div class="card-body">
+            <div class="row g-2 text-center mb-3">
+              <div class="col-4">
+                <div class="p-2 bg-light rounded">
+                  <small class="text-muted d-block">Ambientes</small>
+                  <span class="fs-5 fw-bold">{{ ambientes.length }}</span>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 bg-light rounded">
+                  <small class="text-muted d-block">Símbolos</small>
+                  <span class="fs-5 fw-bold">{{ simbolos.length }}</span>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 bg-light rounded">
+                  <small class="text-muted d-block">Tramos Cable</small>
+                  <span class="fs-5 fw-bold">{{ cables.length }}</span>
+                </div>
+              </div>
+            </div>
+
+            <h6 class="fw-bold small text-uppercase text-muted">Ambientes registrados ({{ proyecto.superficieAproximada | number:'1.0-2' }} m²)</h6>
+            @if (ambientes.length === 0) {
+              <p class="small text-muted">Aún no se han dibujado ambientes en el plano.</p>
+            } @else {
+              <ul class="list-group list-group-flush mb-3">
+                @for (amb of ambientes; track amb.id) {
+                  <li class="list-group-item px-0 py-1 d-flex justify-content-between small">
+                    <span><strong>{{ amb.nombre }}</strong> ({{ amb.tipo }})</span>
+                    <span>{{ amb.largo }}m × {{ amb.ancho }}m = <strong>{{ amb.superficie }} m²</strong></span>
+                  </li>
+                }
+              </ul>
+            }
+
+            <h6 class="fw-bold small text-uppercase text-muted">Cálculos guardados ({{ calculos.length }})</h6>
+            @if (calculos.length === 0) {
+              <p class="small text-muted mb-0">Sin cálculos ejecutados. Presione <strong>CALCULAR MATERIAL</strong>.</p>
+            } @else {
+              <ul class="list-group list-group-flush">
+                @for (calc of calculos; track calc.id) {
+                  <li class="list-group-item px-0 py-1 d-flex justify-content-between small">
+                    <<span>{{ calc.fecha | date:'dd/MM/yyyy HH:mm' }} ({{ calc.potenciaTotalW }} W / {{ calc.corrienteTotalA }} A)</span>
+                    <strong class="text-success">{{ calc.totalGeneral | currency:'Bs. ':'symbol':'1.2-2' }}</strong>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+      </div>
+    </div> 
+  }
+</div>

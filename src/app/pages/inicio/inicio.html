@@ -1,0 +1,112 @@
+<div class="container-fluid px-0">
+  <!-- Banner superior -->
+  <div class="bg-dark text-white rounded-3 p-4 mb-4 shadow-sm d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+    <div>
+      <h2 class="fw-bold mb-1">Panel de Control Técnico</h2>
+      <p class="text-secondary mb-0">
+        Diseño CAD 2D, trazado de conductores por color y cómputo métrico de materiales eléctricos domiciliarios.
+      </p>
+    </div>
+    <div class="d-flex gap-2">
+      <a routerLink="/proyectos/nuevo" class="btn btn-warning fw-semibold">
+        <i class="bi bi-plus-circle me-1"></i> Nuevo Proyecto
+      </a>
+      <a routerLink="/simbolos" class="btn btn-outline-light">
+        <i class="bi bi-lightning-charge me-1"></i> Símbolos
+      </a>
+    </div>
+  </div>
+
+  <!-- Tarjetas de estadísticas -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-4 border-primary">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-muted text-uppercase fw-semibold">Proyectos Registrados</small>
+              <h3 class="fw-bold mb-0 mt-1">{{ totalProyectos }}</h3>
+            </div>
+            <div class="bg-primary bg-opacity-10 text-primary p-3 rounded-3">
+              <i class="bi bi-folder2-open fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-muted text-uppercase fw-semibold">Puntos Eléctricos</small>
+              <h3 class="fw-bold mb-0 mt-1">{{ totalAccesorios }}</h3>
+            </div>
+            <div class="bg-warning bg-opacity-10 text-warning p-3 rounded-3">
+              <i class="bi bi-lightbulb fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-4 border-info">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-muted text-uppercase fw-semibold">Área Diseñada Total</small>
+              <h3 class="fw-bold mb-0 mt-1">{{ totalSuperficie | number:'1.0-1' }} m²</h3>
+            </div>
+            <div class="bg-info bg-opacity-10 text-info p-3 rounded-3">
+              <i class="bi bi-aspect-ratio fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-sm-6 col-xl-3">
+      <div class="card border-0 shadow-sm h-100 border-start border-4 border-success">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <small class="text-muted text-uppercase fw-semibold">Presupuestos Guardados</small>
+              <h3 class="fw-bold mb-0 mt-1">{{ totalPresupuestado | currency:'Bs. ':'symbol':'1.2-2' }}</h3>
+            </div>
+            <div class="bg-success bg-opacity-10 text-success p-3 rounded-3">
+              <i class="bi bi-cash-coin fs-4"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Últimos Proyectos -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2 text-warning"></i>Proyectos Recientes</h5>
+    <a routerLink="/proyectos" class="btn btn-sm btn-outline-dark">Ver todos</a>
+  </div>
+
+  @if (ultimosProyectos.length === 0) {
+    <div class="alert alert-info">
+      No hay proyectos registrados todavía. Crea tu primer plano eléctrico desde el botón <strong>Nuevo Proyecto</strong>.
+    </div>
+  } @else {
+    <div class="row g-3">
+      @for (p of ultimosProyectos; track p.id) {
+        <div class="col-12 col-md-6 col-xl-4">
+          <app-proyecto-card
+            [proyecto]="p"
+            (cambiarEstado)="cambiarEstadoProyecto($event)"
+            (verDetalle)="irADetalle($event)"
+            (abrirEditor)="irAEditor($event)"
+            (eliminarProyecto)="confirmarEliminar($event)">
+          </app-proyecto-card>
+        </div>
+      }
+    </div>
+  }
+</div>

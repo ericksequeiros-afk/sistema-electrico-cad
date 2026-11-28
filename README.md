@@ -1,59 +1,46 @@
-# SistemaElectricoCad
+# ⚡ ElectroCAD 2D — Sistema de Diseño y Cálculo de Instalaciones Eléctricas Domiciliarias
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.3.0.
+Aplicación web de ingeniería eléctrica domiciliaria desarrollada con **Angular**, **TypeScript**, **Bootstrap 5**, **Bootstrap Icons** e **IndexedDB (Dexie.js)**. Permite diseñar planos arquitectónicos y eléctricos en 2D, trazar conductores codificados por color, contabilizar accesorios automáticamente y generar presupuestos técnicos con cálculo comercial de rollos de 100 metros.
 
-## Development server
+---
 
-To start a local development server, run:
+## Características Principales
 
-```bash
-ng serve
-```
+- **Gestión Integral de Proyectos Eléctricos**:
+  - Dashboard estadístico con métricas en tiempo real.
+  - Consulta con búsqueda y filtros simultáneos (texto, estado y fecha).
+  - Registro mediante **Formularios Reactivos** con validaciones en tiempo real.
+  - Vista de detalle con rutas dinámicas (`/proyectos/:id`), actualización de estados e historial consolidado.
+- **Editor Gráfico de Planos CAD 2D (SVG Interactivo)**:
+  - Creación y redimensionamiento de ambientes escalados con cálculo automático de superficie ($m^2$).
+  - Dibujo de elementos arquitectónicos: paredes, puertas con arco de apertura y ventanas.
+  - Biblioteca de **31 símbolos eléctricos normalizados** organizados en 6 categorías (Iluminación, Interruptores, Tomacorrientes, Cajas y distribución, Protección eléctrica y Otros elementos) con soporte de clic y *Drag & Drop*.
+  - Herramientas CAD: Seleccionar, Mover, Girar $45^\circ$, Duplicar, Eliminar, Zoom (+/-), Ajuste a cuadrícula (*Snap to Grid*), Deshacer (*Undo*), Rehacer (*Redo*) e impresión/exportación a PDF.
+- **Trazado de Cableado por Colores**:
+  - Rutas polilínea diferenciadas por color: **Fase** (Rojo), **Neutro** (Azul), **Tierra** (Verde), **Retorno** (Amarillo) y **Adicional** (Violeta).
+  - Cálculo geométrico a escala considerando tramos horizontales, subidas/bajadas verticales según altura de instalación y margen porcentual de desperdicio.
+- **Cómputo Métrico de Materiales y Presupuesto**:
+  - Conteo real de símbolos desde el plano y generación automática de cajas rectangulares/octogonales.
+  - Agrupación de conductores por color, sección ($mm^2$) y circuito aplicando la **regla comercial de rollos de 100 metros** (`Math.ceil(metros / 100)`).
+  - Inclusión de materiales complementarios manuales, edición de precios unitarios, cálculo de mano de obra, advertencias técnicas normativas y exportación a PDF.
+- **Persistencia Local Permanente**:
+  - Almacenamiento estructurado en el navegador mediante **IndexedDB** con **Dexie.js**, con datos iniciales precargados para demostración inmediata.
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+---
 
-## Code scaffolding
+## Stack Tecnológico
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- **Framework**: Angular (Standalone Components, Signals/Control Flow `@if`/`@for`, Reactive Forms, Router con parámetros dinámicos)
+- **Lenguaje**: TypeScript
+- **Estilos e Iconografía**: Bootstrap 5 + Bootstrap Icons
+- **Base de Datos Local**: IndexedDB mediante Dexie.js
+- **Motor Gráfico 2D**: SVG dinámico nativo en Angular
 
-```bash
-ng generate component component-name
-```
+---
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Instalación y Ejecución Local
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+1. **Clonar el repositorio:**
+   ```bash
+   git clone [https://github.com/TU-USUARIO/sistema-electrico-cad.git](https://github.com/TU-USUARIO/sistema-electrico-cad.git)
+   cd sistema-electrico-cad

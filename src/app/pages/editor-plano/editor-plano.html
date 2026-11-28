@@ -1,0 +1,444 @@
+<div class="container-fluid px-0">
+  <!-- Barra superior del Editor CAD -->
+  <div class="card border-0 shadow-sm mb-2 no-print">
+    <div class="card-body py-2 px-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <div class="d-flex align-items-center gap-2">
+        <a [routerLink]="['/proyectos', proyectoId]" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+        <div>
+          <strong class="d-block lh-1">{{ proyecto?.nombre }}</strong>
+          <small class="text-muted">Escala: {{ config?.escalaPixelesPorMetro }} px = 1 m | Área: {{ proyecto?.superficieAproximada | number:'1.0-2' }} m²</small>
+        </div>
+      </div>
+
+      <!-- Herramientas CAD -->
+      <div class="btn-group btn-group-sm" role="group">
+        <button class="btn" [class.btn-dark]="herramienta==='seleccionar'" [class.btn-outline-dark]="herramienta!=='seleccionar'"
+                (click)="herramienta='seleccionar'; cancelarDibujoActual()" title="Seleccionar / Arrastrar">
+          <i class="bi bi-cursor"></i> Mover / Seleccionar
+        </button>
+        <button class="btn" [class.btn-dark]="herramienta==='pared'" [class.btn-outline-dark]="herramienta!=='pared'"
+                (click)="herramienta='pared'; cancelarDibujoActual()" title="Dibujar Pared / Tabique">
+          <i class="bi bi-slash-lg"></i> Pared
+        </button>
+        <button class="btn" [class.btn-dark]="herramienta==='puerta'" [class.btn-outline-dark]="herramienta!=='puerta'"
+                (click)="herramienta='puerta'; cancelarDibujoActual()" title="Dibujar Puerta o usa el botón rápido">
+          <i class="bi bi-door-open"></i> Puerta
+        </button>
+        <button class="btn" [class.btn-dark]="herramienta==='ventana'" [class.btn-outline-dark]="herramienta!=='ventana'"
+                (click)="herramienta='ventana'; cancelarDibujoActual()" title="Colocar Ventana">
+          <i class="bi bi-window"></i> Ventana
+        </button>
+        <button class="btn" [class.btn-danger]="herramienta==='cable'" [class.btn-outline-danger]="herramienta!=='cable'"
+                (click)="herramienta='cable'; cancelarDibujoActual()" title="Dibujar recorrido por donde pasa el cable">
+          <i class="bi bi-bezier2"></i> Dibujar Cable
+        </button>
+      </div>
+
+      <!-- Acciones rápidas -->
+      <div class="d-flex flex-wrap align-items-center gap-1">
+        <button class="btn btn-sm btn-outline-secondary" (click)="insertarPuertaRapida()" title="Insertar puerta lista para arrastrar">
+          <i class="bi bi-door-open-fill"></i> +Puerta
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" (click)="girarSeleccionado()"
+                [disabled]="seleccionTipo !== 'simbolo' && seleccionTipo !== 'arq'" title="Girar seleccionado">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" (click)="duplicarSeleccionado()" [disabled]="seleccionTipo !== 'simbolo'" title="Duplicar">
+          <i class="bi bi-copy"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-danger" (click)="eliminarSeleccionado()" [disabled]="!seleccionId" title="Eliminar seleccionado">
+          <i class="bi bi-trash"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" (click)="deshacer()" [disabled]="pilaUndo.length===0" title="Deshacer">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-secondary" (click)="rehacer()" [disabled]="pilaRedo.length===0" title="Rehacer">
+          <i class="bi bi-arrow-clockwise"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-dark" (click)="zoom = zoom > 0.5 ? +(zoom - 0.1).toFixed(1) : zoom" title="Alejar">
+          <i class="bi bi-zoom-out"></i>
+        </button>
+        <span class="badge bg-light text-dark border">{{ (zoom * 100) | number:'1.0-0' }}%</span>
+        <button class="btn btn-sm btn-outline-dark" (click)="zoom = zoom < 1.8 ? +(zoom + 0.1).toFixed(1) : zoom" title="Acercar">
+          <i class="bi bi-zoom-in"></i>
+        </button>
+        <button class="btn btn-sm" [class.btn-info]="snapCuadricula" [class.btn-outline-info]="!snapCuadricula"
+                (click)="snapCuadricula = !snapCuadricula" title="Ajustar a cuadrícula">
+          <i class="bi bi-grid-3x3"></i>
+        </button>
+        <button class="btn btn-sm btn-success" (click)="guardarPlanoManual()" title="Guardar">
+          <i class="bi bi-floppy"></i> Guardar
+        </button>
+        <button class="btn btn-sm btn-outline-dark" (click)="imprimirPlano()" title="Imprimir / PDF">
+          <i class="bi bi-printer"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-danger" (click)="limpiarAreaTrabajo()" title="Limpiar Todo">
+          <i class="bi bi-eraser"></i>
+        </button>
+
+        <!-- BOTÓN PRINCIPAL DESTACADO -->
+        <a [routerLink]="['/proyectos', proyectoId, 'calculo-material']" class="btn btn-sm btn-warning fw-bold ms-1 shadow-sm">
+          <i class="bi bi-calculator-fill me-1"></i> CALCULAR CARGA Y MATERIAL
+        </a>
+      </div>
+    </div>
+  </div>
+
+  @if (mensajeEstado) {
+    <div class="alert alert-info py-1 px-3 small mb-2 no-print">
+      <i class="bi bi-info-circle me-1"></i> {{ mensajeEstado }}
+    </div>
+  }
+
+  <!-- Barra contextual para dibujar por dónde pasa el cable con selector de color -->
+  @if (herramienta === 'cable') {
+    <div class="card border-dark mb-2 bg-light no-print">
+      <div class="card-body py-2 px-3 d-flex flex-wrap align-items-center gap-2 small">
+        <strong><i class="bi bi-bezier2 text-danger"></i> Trazar recorrido de cable:</strong>
+
+        <div class="btn-group btn-group-sm">
+          <button type="button" class="btn btn-outline-danger fw-semibold" (click)="seleccionarColorPredefinido('Fase (L)', '#dc2626')">
+            <span class="badge bg-danger me-1">&nbsp;</span>Fase
+          </button>
+          <button type="button" class="btn btn-outline-primary fw-semibold" (click)="seleccionarColorPredefinido('Neutro (N)', '#2563eb')">
+            <span class="badge bg-primary me-1">&nbsp;</span>Neutro
+          </button>
+          <button type="button" class="btn btn-outline-success fw-semibold" (click)="seleccionarColorPredefinido('Tierra (PE)', '#16a34a')">
+            <span class="badge bg-success me-1">&nbsp;</span>Tierra
+          </button>
+          <button type="button" class="btn btn-outline-warning text-dark fw-semibold" (click)="seleccionarColorPredefinido('Retorno', '#eab308')">
+            <span class="badge bg-warning me-1">&nbsp;</span>Retorno
+          </button>
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <label class="fw-semibold mb-0">Color:</label>
+          <input type="color" class="form-control form-control-color form-control-sm" [(ngModel)]="cableColorHex" title="Escoger color del cable">
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <label class="fw-semibold mb-0">Etiqueta:</label>
+          <input type="text" class="form-control form-control-sm" style="width: 110px;" [(ngModel)]="cableEtiqueta">
+        </div>
+
+        <div class="d-flex align-items-center gap-1">
+          <label class="fw-semibold mb-0">Circuito:</label>
+          <input type="text" class="form-control form-control-sm" style="width: 125px;" [(ngModel)]="cableCircuito">
+        </div>
+
+        <span class="text-muted">Haz clic en el plano para marcar la ruta y doble clic para terminar.</span>
+        @if (puntosCableActual.length >= 2) {
+          <button class="btn btn-sm btn-dark" (click)="finalizarTrazoCable()">Terminar Trazo</button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Área de trabajo principal de 3 columnas -->
+  <div class="row g-2">
+    <!-- Columna Izquierda: Ambientes y Símbolos -->
+    <div class="col-12 col-lg-3 no-print">
+      <div class="card border-0 shadow-sm mb-2">
+        <div class="card-header bg-dark text-white py-2 small fw-bold">
+          <i class="bi bi-house-add text-warning me-1"></i> Dibujar Ambiente
+        </div>
+        <div class="card-body p-2 small">
+          <div class="row g-1 mb-1">
+            <div class="col-6">
+              <select class="form-select form-select-sm" [(ngModel)]="nuevoAmbTipo" (change)="nuevoAmbNombre = nuevoAmbTipo">
+                @for (t of tiposAmbiente; track t) {
+                  <option [value]="t">{{ t }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-6">
+              <input type="text" class="form-control form-control-sm" placeholder="Nombre" [(ngModel)]="nuevoAmbNombre">
+            </div>
+          </div>
+          <div class="row g-1 mb-2">
+            <div class="col-4">
+              <label class="text-muted" style="font-size: 0.7rem;">Largo (m)</label>
+              <input type="number" step="0.5" class="form-control form-control-sm" [(ngModel)]="nuevoAmbLargo">
+            </div>
+            <div class="col-4">
+              <label class="text-muted" style="font-size: 0.7rem;">Ancho (m)</label>
+              <input type="number" step="0.5" class="form-control form-control-sm" [(ngModel)]="nuevoAmbAncho">
+            </div>
+            <div class="col-4">
+              <label class="text-muted" style="font-size: 0.7rem;">Alto (m)</label>
+              <input type="number" step="0.1" class="form-control form-control-sm" [(ngModel)]="nuevoAmbAltura">
+            </div>
+          </div>
+          <button class="btn btn-warning btn-sm w-100 fw-semibold" (click)="agregarAmbiente()">
+            <i class="bi bi-plus-square me-1"></i> Insertar Ambiente ({{ (nuevoAmbLargo * nuevoAmbAncho) | number:'1.0-2' }} m²)
+          </button>
+        </div>
+      </div>
+
+      <!-- Biblioteca de Símbolos -->
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white py-2 small fw-bold">
+          <i class="bi bi-lightning-charge text-warning me-1"></i> Símbolos Eléctricos
+        </div>
+        <div class="card-body p-2">
+          <select class="form-select form-select-sm mb-2" [(ngModel)]="categoriaFiltro">
+            @for (cat of categoriasLista; track cat) {
+              <option [value]="cat">{{ cat }}</option>
+            }
+          </select>
+
+          <div class="lista-simbolos-scroll">
+            @for (item of catalogoFiltrado; track item.codigo) {
+              <div class="d-flex justify-content-between align-items-center p-2 mb-1 border rounded bg-light simbolo-item"
+                   draggable="true"
+                   (dragstart)="onDragStartCatalogo($event, item)"
+                   (click)="colocarSimboloEnPlano(item)"
+                   title="Clic para insertar o arrastra al plano">
+                <div class="small lh-sm">
+                  <strong class="d-block">{{ item.nombre }}</strong>
+                  <span class="text-muted font-monospace" style="font-size: 0.7rem;">{{ item.codigo }} · {{ item.potenciaWatts }}W</span>
+                </div>
+                <span class="badge bg-dark rounded-pill">{{ contarEnPlano(item.codigo) }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna Central: Lienzo SVG CAD 2D -->
+    <div class="col-12 col-lg-7">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body p-0 overflow-auto bg-white" style="height: 620px;">
+          <svg id="plano-svg-cad"
+               [attr.width]="1100 * zoom"
+               [attr.height]="750 * zoom"
+               viewBox="0 0 1100 750"
+               (mousedown)="onCanvasMouseDown($event)"
+               (mousemove)="onCanvasMouseMove($event)"
+               (mouseup)="onCanvasMouseUp()"
+               (dblclick)="onCanvasDblClick()"
+               (dragover)="onDragOverCanvas($event)"
+               (drop)="onDropCanvas($event)">
+
+            <defs>
+              <pattern id="gridPattern" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#e2e8f0" stroke-width="0.8"/>
+              </pattern>
+            </defs>
+
+            <rect class="grid-bg" width="1100" height="750" fill="url(#gridPattern)"/>
+
+            <!-- 1. CAPA DE AMBIENTES -->
+            @for (amb of ambientes; track amb.id) {
+              <g (mousedown)="iniciarArrastreElemento($event, 'ambiente', amb.id!, amb.x, amb.y)" style="cursor: move;">
+                <rect [attr.x]="amb.x"
+                      [attr.y]="amb.y"
+                      [attr.width]="amb.largo * (config?.escalaPixelesPorMetro || 40)"
+                      [attr.height]="amb.ancho * (config?.escalaPixelesPorMetro || 40)"
+                      [attr.fill]="amb.color"
+                      [attr.stroke]="seleccionTipo==='ambiente' && seleccionId===amb.id ? '#eab308' : '#334155'"
+                      [attr.stroke-width]="seleccionTipo==='ambiente' && seleccionId===amb.id ? 4 : 3"/>
+
+                <text [attr.x]="amb.x + (amb.largo * (config?.escalaPixelesPorMetro || 40)) / 2"
+                      [attr.y]="amb.y + (amb.ancho * (config?.escalaPixelesPorMetro || 40)) / 2 - 6"
+                      text-anchor="middle" font-size="13" font-weight="bold" fill="#0f172a">
+                  {{ amb.nombre }}
+                </text>
+                <text [attr.x]="amb.x + (amb.largo * (config?.escalaPixelesPorMetro || 40)) / 2"
+                      [attr.y]="amb.y + (amb.ancho * (config?.escalaPixelesPorMetro || 40)) / 2 + 11"
+                      text-anchor="middle" font-size="11" fill="#475569">
+                  {{ amb.largo }}m × {{ amb.ancho }}m ({{ amb.superficie }} m²)
+                </text>
+              </g>
+            }
+
+            <!-- 2. CAPA ARQUITECTÓNICA ARRASTRABLE (Paredes, Puertas y Ventanas) -->
+            @for (el of elementosArq; track el.id) {
+              <g (mousedown)="iniciarArrastreElemento($event, 'arq', el.id!)" style="cursor: move;">
+                @if (el.tipo === 'pared') {
+                  <line [attr.x1]="el.x1" [attr.y1]="el.y1" [attr.x2]="el.x2" [attr.y2]="el.y2"
+                        [attr.stroke]="seleccionTipo==='arq' && seleccionId===el.id ? '#eab308' : '#0f172a'"
+                        stroke-width="7" stroke-linecap="square"/>
+                }
+                @if (el.tipo === 'puerta') {
+                  <!-- Área transparente amplia para facilitar agarrar y arrastrar la puerta con el mouse -->
+                  <rect [attr.x]="el.x1 - 12" [attr.y]="el.y1 - 36" width="56" height="48"
+                        fill="rgba(234, 179, 8, 0.08)"
+                        [attr.stroke]="seleccionTipo==='arq' && seleccionId===el.id ? '#eab308' : 'transparent'"
+                        stroke-width="1.5" stroke-dasharray="3,2"/>
+                  <line [attr.x1]="el.x1" [attr.y1]="el.y1" [attr.x2]="el.x2" [attr.y2]="el.y2"
+                        stroke="#ffffff" stroke-width="8"/>
+                  <line [attr.x1]="el.x1" [attr.y1]="el.y1" [attr.x2]="el.x1" [attr.y2]="el.y1 - 34"
+                        stroke="#b45309" stroke-width="3.5"/>
+                  <path [attr.d]="'M ' + el.x1 + ' ' + (el.y1 - 34) + ' A 34 34 0 0 1 ' + (el.x1 + 34) + ' ' + el.y1"
+                        fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="4,3"/>
+                }
+                @if (el.tipo === 'ventana') {
+                  <line [attr.x1]="el.x1" [attr.y1]="el.y1" [attr.x2]="el.x2" [attr.y2]="el.y2"
+                        [attr.stroke]="seleccionTipo==='arq' && seleccionId===el.id ? '#eab308' : '#0284c7'"
+                        stroke-width="7"/>
+                  <line [attr.x1]="el.x1" [attr.y1]="el.y1" [attr.x2]="el.x2" [attr.y2]="el.y2"
+                        stroke="#e0f2fe" stroke-width="2.5"/>
+                }
+              </g>
+            }
+
+            @if (puntoInicioDibujo) {
+              <line [attr.x1]="puntoInicioDibujo.x" [attr.y1]="puntoInicioDibujo.y"
+                    [attr.x2]="cursorActual.x" [attr.y2]="cursorActual.y"
+                    stroke="#eab308" stroke-width="3" stroke-dasharray="5,5"/>
+            }
+
+            <!-- 3. CAPA DE RECORRIDO DE CABLEADO POR COLOR -->
+            @for (cab of cables; track cab.id) {
+              <g (mousedown)="iniciarArrastreElemento($event, 'cable', cab.id!)" style="cursor: move;">
+                <polyline [attr.points]="formatearPuntosPolyline(cab.puntos)"
+                          fill="none"
+                          [attr.stroke]="cab.colorHex"
+                          [attr.stroke-width]="seleccionTipo==='cable' && seleccionId===cab.id ? 5 : 3"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+                @if (cab.puntos.length >= 2) {
+                  <text [attr.x]="(cab.puntos[0].x + cab.puntos[1].x)/2"
+                        [attr.y]="(cab.puntos[0].y + cab.puntos[1].y)/2 - 6"
+                        font-size="10" font-weight="bold" [attr.fill]="cab.colorHex">
+                    {{ cab.tipoConductor }}
+                  </text>
+                }
+              </g>
+            }
+
+            <!-- Polilínea temporal de cable en curso -->
+            @if (puntosCableActual.length > 0) {
+              <polyline [attr.points]="formatearPuntosPolyline(puntosCableActual) + ' ' + cursorActual.x + ',' + cursorActual.y"
+                        fill="none" [attr.stroke]="cableColorHex" stroke-width="3" stroke-dasharray="5,4"/>
+            }
+
+            <!-- 4. CAPA DE SÍMBOLOS ELÉCTRICOS -->
+            @for (sim of simbolosPlano; track sim.id) {
+              <g [attr.transform]="'translate(' + sim.x + ',' + sim.y + ') rotate(' + sim.rotacion + ')'"
+                 (mousedown)="iniciarArrastreElemento($event, 'simbolo', sim.id!, sim.x, sim.y)"
+                 style="cursor: move;">
+
+                @if (seleccionTipo==='simbolo' && seleccionId===sim.id) {
+                  <circle cx="0" cy="0" r="22" fill="rgba(234,179,8,0.25)" stroke="#eab308" stroke-width="2" stroke-dasharray="3,2"/>
+                }
+
+                @switch (sim.categoria) {
+                  @case ('Iluminación') {
+                    <circle cx="0" cy="0" r="13" fill="#fef08a" stroke="#ca8a04" stroke-width="2"/>
+                    <line x1="-9" y1="-9" x2="9" y2="9" stroke="#ca8a04" stroke-width="2"/>
+                    <line x1="9" y1="-9" x2="-9" y2="9" stroke="#ca8a04" stroke-width="2"/>
+                  }
+                  @case ('Interruptores') {
+                    <circle cx="0" cy="0" r="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                    <line x1="5" y1="-5" x2="15" y2="-15" stroke="#0284c7" stroke-width="2"/>
+                  }
+                  @case ('Tomacorrientes') {
+                    <path d="M -11 0 A 11 11 0 0 1 11 0" fill="none" stroke="#16a34a" stroke-width="2"/>
+                    <line x1="-13" y1="0" x2="13" y2="0" stroke="#16a34a" stroke-width="2"/>
+                    <line x1="0" y1="0" x2="0" y2="11" stroke="#16a34a" stroke-width="2"/>
+                  }
+                  @case ('Cajas y distribución') {
+                    <rect x="-14" y="-9" width="28" height="18" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+                    <line x1="-14" y1="-9" x2="14" y2="9" stroke="#eab308" stroke-width="1.5"/>
+                  }
+                  @case ('Protección eléctrica') {
+                    <rect x="-11" y="-12" width="22" height="24" rx="2" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                    <text x="0" y="4" text-anchor="middle" font-size="10" font-weight="bold" fill="#dc2626">P</text>
+                  }
+                  @default {
+                    <polygon points="0,-14 14,11 -14,11" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+                  }
+                }
+
+                <text x="0" y="24" text-anchor="middle" font-size="9" font-weight="bold" fill="#0f172a">
+                  {{ sim.codigo }}
+                </text>
+              </g>
+            }
+
+            <!-- Leyenda técnica integrada -->
+            <g transform="translate(835, 610)">
+              <rect width="250" height="125" fill="rgba(255,255,255,0.92)" stroke="#94a3b8" stroke-width="1.5" rx="6"/>
+              <text x="12" y="20" font-size="11" font-weight="bold" fill="#0f172a">SIMBOLOGÍA Y RUTAS</text>
+              <line x1="12" y1="36" x2="42" y2="36" stroke="#dc2626" stroke-width="3"/><text x="48" y="40" font-size="10">Fase (L)</text>
+              <line x1="12" y1="53" x2="42" y2="53" stroke="#2563eb" stroke-width="3"/><text x="48" y="57" font-size="10">Neutro (N)</text>
+              <line x1="12" y1="70" x2="42" y2="70" stroke="#16a34a" stroke-width="3"/><text x="48" y="74" font-size="10">Tierra (PE)</text>
+              <line x1="12" y1="87" x2="42" y2="87" stroke="#eab308" stroke-width="3"/><text x="48" y="91" font-size="10">Retorno / Aux.</text>
+              <text x="12" y="112" font-size="9" fill="#475569">Puntos: {{ simbolosPlano.length }} | Trazos: {{ cables.length }}</text>
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Columna Derecha: Propiedades del elemento seleccionado -->
+    <div class="col-12 col-lg-2 no-print">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-dark text-white py-2 small fw-bold">
+          <i class="bi bi-sliders text-warning me-1"></i> Propiedades
+        </div>
+        <div class="card-body p-2 small">
+          @if (ambienteSeleccionado; as amb) {
+            <span class="badge bg-info text-dark mb-2">Ambiente</span>
+            <div class="mb-2">
+              <label class="form-label mb-0">Nombre</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="amb.nombre" (change)="actualizarAmbienteSeleccionado()">
+            </div>
+            <div class="mb-2">
+              <label class="form-label mb-0">Largo (m)</label>
+              <input type="number" step="0.5" class="form-control form-control-sm" [(ngModel)]="amb.largo" (change)="actualizarAmbienteSeleccionado()">
+            </div>
+            <div class="mb-2">
+              <label class="form-label mb-0">Ancho (m)</label>
+              <input type="number" step="0.5" class="form-control form-control-sm" [(ngModel)]="amb.ancho" (change)="actualizarAmbienteSeleccionado()">
+            </div>
+            <p class="fw-bold text-primary">Superficie: {{ amb.superficie }} m²</p>
+            <button class="btn btn-sm btn-danger w-100" (click)="eliminarSeleccionado()">Eliminar Ambiente</button>
+          } @else if (simboloSeleccionado; as sim) {
+            <span class="badge bg-warning text-dark mb-2">{{ sim.codigo }}</span>
+            <p class="fw-bold mb-2">{{ sim.nombre }}</p>
+            <div class="mb-2">
+              <label class="form-label mb-0">Circuito</label>
+              <input type="text" class="form-control form-control-sm" [(ngModel)]="sim.circuito" (change)="actualizarSimboloSeleccionado()">
+            </div>
+            <div class="mb-2">
+              <label class="form-label mb-0">Potencia (W)</label>
+              <input type="number" class="form-control form-control-sm" [(ngModel)]="sim.potenciaWatts" (change)="actualizarSimboloSeleccionado()">
+            </div>
+            <div class="d-grid gap-1">
+              <button class="btn btn-sm btn-outline-dark" (click)="girarSeleccionado()">Girar 45°</button>
+              <button class="btn btn-sm btn-outline-primary" (click)="duplicarSeleccionado()">Duplicar</button>
+              <button class="btn btn-sm btn-danger" (click)="eliminarSeleccionado()">Eliminar</button>
+            </div>
+          } @else if (elementoArqSeleccionado; as arq) {
+            <span class="badge bg-secondary mb-2 text-uppercase">{{ arq.tipo }}</span>
+            <p class="text-muted mb-2">Puedes arrastrarla con el mouse sobre el plano para reubicarla.</p>
+            <div class="d-grid gap-1">
+              <button class="btn btn-sm btn-outline-dark" (click)="girarSeleccionado()">Girar 90°</button>
+              <button class="btn btn-sm btn-danger" (click)="eliminarSeleccionado()">Eliminar {{ arq.tipo }}</button>
+            </div>
+          } @else if (cableSeleccionado; as cab) {
+            <span class="badge mb-2" [style.background-color]="cab.colorHex">{{ cab.tipoConductor }}</span>
+            <p class="mb-1"><strong>Circuito:</strong> {{ cab.circuito }}</p>
+            <div class="mb-2">
+              <label class="form-label mb-0">Color del trazo</label>
+              <input type="color" class="form-control form-control-color form-control-sm w-100" [(ngModel)]="cab.colorHex">
+            </div>
+            <button class="btn btn-sm btn-danger w-100" (click)="eliminarSeleccionado()">Eliminar Trazo</button>
+          } @else {
+            <p class="text-muted">Haz clic y arrastra ambientes, puertas, símbolos o trazos de cable para moverlos.</p>
+            <hr>
+            <p class="mb-1"><strong>Ambientes:</strong> {{ ambientes.length }}</p>
+            <p class="mb-1"><strong>Símbolos:</strong> {{ simbolosPlano.length }}</p>
+            <p class="mb-1"><strong>Trazos cable:</strong> {{ cables.length }}</p>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,124 @@
+<div class="container-fluid px-0">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+      <h3 class="fw-bold mb-0">Biblioteca de Símbolos Eléctricos Normalizados</h3>
+      <small class="text-muted">Catálogo técnico para planos domiciliarios ({{ filtrados.length }} símbolos)</small>
+    </div>
+    @if (proyectos.length > 0) {
+      <a [routerLink]="['/proyectos', proyectos[0].id, 'editor']" class="btn btn-warning fw-semibold">
+        <i class="bi bi-rulers me-1"></i> Ir al Editor de Planos
+      </a>
+    }
+  </div>
+
+  <!-- Filtros por categoría y búsqueda -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <div class="row g-3 align-items-center">
+        <div class="col-12 col-md-4">
+          <input type="text" class="form-control" placeholder="Buscar símbolo o código (ej. ILU-FOC, doble)..."
+                 [(ngModel)]="busqueda" (input)="filtrar()">
+        </div>
+        <div class="col-12 col-md-8 d-flex flex-wrap gap-1">
+          @for (cat of categorias; track cat) {
+            <button class="btn btn-sm"
+                    [class.btn-dark]="categoriaSeleccionada === cat"
+                    [class.btn-outline-secondary]="categoriaSeleccionada !== cat"
+                    (click)="categoriaSeleccionada = cat; filtrar()">
+              {{ cat }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Grilla de símbolos con representación gráfica SVG -->
+  <div class="row g-3">
+    @for (s of filtrados; track s.codigo) {
+      <div class="col-12 col-sm-6 col-md-4 col-xl-3">
+        <div class="card h-100 border-0 shadow-sm">
+          <div class="card-header bg-white d-flex justify-content-between align-items-center py-2">
+            <span class="badge bg-dark font-monospace">{{ s.codigo }}</span>
+            <span class="badge bg-light text-dark border">{{ s.categoria }}</span>
+          </div>
+          <div class="card-body text-center">
+            <!-- Representación gráfica SVG del símbolo -->
+            <div class="bg-light rounded p-3 mb-2 d-flex justify-content-center align-items-center" style="height: 85px;">
+              <svg width="64" height="64" viewBox="-32 -32 64 64">
+                @switch (s.categoria) {
+                  @case ('Iluminación') {
+                    <circle cx="0" cy="0" r="16" fill="#fef08a" stroke="#ca8a04" stroke-width="2.5"/>
+                    <line x1="-11" y1="-11" x2="11" y2="11" stroke="#ca8a04" stroke-width="2"/>
+                    <line x1="11" y1="-11" x2="-11" y2="11" stroke="#ca8a04" stroke-width="2"/>
+                  }
+                  @case ('Interruptores') {
+                    <circle cx="0" cy="0" r="10" fill="#fff" stroke="#0284c7" stroke-width="2.5"/>
+                    <line x1="7" y1="-7" x2="20" y2="-20" stroke="#0284c7" stroke-width="2.5"/>
+                    <line x1="15" y1="-20" x2="22" y2="-13" stroke="#0284c7" stroke-width="2.5"/>
+                  }
+                  @case ('Tomacorrientes') {
+                    <path d="M -14 0 A 14 14 0 0 1 14 0" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+                    <line x1="-16" y1="0" x2="16" y2="0" stroke="#16a34a" stroke-width="2.5"/>
+                    <line x1="0" y1="0" x2="0" y2="14" stroke="#16a34a" stroke-width="2.5"/>
+                  }
+                  @case ('Cajas y distribución') {
+                    <rect x="-18" y="-12" width="36" height="24" fill="#e2e8f0" stroke="#0f172a" stroke-width="2.5"/>
+                    <line x1="-18" y1="-12" x2="18" y2="12" stroke="#0f172a" stroke-width="2"/>
+                  }
+                  @case ('Protección eléctrica') {
+                    <rect x="-14" y="-16" width="28" height="32" rx="3" fill="#fee2e2" stroke="#dc2626" stroke-width="2.5"/>
+                    <path d="M -5 4 L 3 -8 L 0 0 L 6 0 L -2 10 L 1 2 Z" fill="#dc2626"/>
+                  }
+                  @default {
+                    <polygon points="0,-18 18,14 -18,14" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2.5"/>
+                    <circle cx="0" cy="4" r="3" fill="#7e22ce"/>
+                  }
+                }
+              </svg>
+            </div>
+            <h6 class="fw-bold mb-1">{{ s.nombre }}</h6>
+            <p class="small text-muted mb-2">{{ s.descripcion }}</p>
+            <div class="d-flex justify-content-center gap-2 small">
+              <span class="badge bg-secondary-subtle text-dark">Pot: {{ s.potenciaWatts }}W</span>
+              <span class="badge bg-secondary-subtle text-dark">Alt: {{ s.alturaInstalacionM }}m</span>
+            </div>
+          </div>
+          <div class="card-footer bg-white border-top text-center">
+            <button class="btn btn-sm btn-outline-dark w-100" (click)="verFicha(s)">
+              <i class="bi bi-sliders me-1"></i> Inspeccionar Propiedades
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Ficha técnica emergente de inspección -->
+  @if (simboloSeleccionado) {
+    <div class="card border-warning shadow mt-4">
+      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-info-circle text-warning me-2"></i>Ficha Técnica: {{ simboloSeleccionado.nombre }} ({{ simboloSeleccionado.codigo }})</span>
+        <button class="btn btn-sm btn-outline-light" (click)="simboloSeleccionado = undefined">Cerrar</button>
+      </div>
+      <div class="card-body row g-3">
+        <div class="col-md-4">
+          <label class="form-label small fw-bold">Categoría</label>
+          <input type="text" class="form-control" [value]="simboloSeleccionado.categoria" readonly>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold">Potencia Nominal (Watts)</label>
+          <input type="number" class="form-control" [(ngModel)]="simboloSeleccionado.potenciaWatts">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small fw-bold">Altura de Montaje Sugerida (m)</label>
+          <input type="number" step="0.1" class="form-control" [(ngModel)]="simboloSeleccionado.alturaInstalacionM">
+        </div>
+        <div class="col-12">
+          <label class="form-label small fw-bold">Descripción Técnica</label>
+          <input type="text" class="form-control" [(ngModel)]="simboloSeleccionado.descripcion">
+        </div>
+      </div>
+    </div>
+  }
+</div>

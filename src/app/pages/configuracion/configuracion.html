@@ -1,0 +1,91 @@
+<div class="container-fluid px-0" style="max-width: 850px;">
+  <div class="mb-4">
+    <h3 class="fw-bold mb-0">Configuración Técnica y Normativa Eléctrica</h3>
+    <small class="text-muted">Parámetros globales de escala CAD, alturas de montaje, colores de conductores y margen de desperdicio</small>
+  </div>
+
+  @if (guardado) {
+    <div class="alert alert-success shadow-sm">
+      <i class="bi bi-check-circle-fill me-2"></i>Parámetros eléctricos guardados correctamente en IndexedDB.
+    </div>
+  }
+
+  @if (config) {
+    <div class="card border-0 shadow-sm">
+      <div class="card-body p-4">
+        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">1. Escala CAD y Cálculo de Conductores</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Escala Gráfica (Píxeles por Metro)</label>
+            <input type="number" class="form-control" [(ngModel)]="config.escalaPixelesPorMetro">
+            <small class="text-muted">Por defecto: 40 px = 1.00 m</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Margen Empalmes / Desperdicio (%)</label>
+            <input type="number" class="form-control" [(ngModel)]="config.margenDesperdicioPorcentaje">
+            <small class="text-muted">Se suma a la longitud real trazada</small>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold">Tensión Nominal (V)</label>
+            <input type="number" class="form-control" [(ngModel)]="config.tensionNominalV">
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">2. Alturas Estándar de Instalación (Tramos Verticales)</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-3">
+            <label class="form-label small fw-semibold">Altura Losa/Techo (m)</label>
+            <input type="number" step="0.1" class="form-control" [(ngModel)]="config.alturaTechoDefectoM">
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small fw-semibold">Tablero General (m)</label>
+            <input type="number" step="0.1" class="form-control" [(ngModel)]="config.alturaTableroM">
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small fw-semibold">Interruptores (m)</label>
+            <input type="number" step="0.1" class="form-control" [(ngModel)]="config.alturaInterruptorM">
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small fw-semibold">Tomacorrientes (m)</label>
+            <input type="number" step="0.1" class="form-control" [(ngModel)]="config.alturaTomacorrienteM">
+          </div>
+        </div>
+
+        <h6 class="fw-bold text-primary border-bottom pb-2 mb-3">3. Código de Colores de Conductores</h6>
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold">Fase (L)</label>
+            <input type="color" class="form-control form-control-color w-100" [(ngModel)]="config.coloresConductores.Fase">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold">Neutro (N)</label>
+            <input type="color" class="form-control form-control-color w-100" [(ngModel)]="config.coloresConductores.Neutro">
+          </div>
+          <div class="col-6 col-md-2">
+            <label class="form-label small fw-semibold">Tierra (PE)</label>
+            <input type="color" class="form-control form-control-color w-100" [(ngModel)]="config.coloresConductores.Tierra">
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small fw-semibold">Retorno Ilum.</label>
+            <input type="color" class="form-control form-control-color w-100" [(ngModel)]="config.coloresConductores.Retorno">
+          </div>
+          <div class="col-6 col-md-3">
+            <label class="form-label small fw-semibold">Adicional</label>
+            <input type="color" class="form-control form-control-color w-100" [(ngModel)]="config.coloresConductores.Adicional">
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Normativa Eléctrica de Referencia</label>
+          <input type="text" class="form-control" [(ngModel)]="config.normativaReferencia">
+        </div>
+
+        <div class="text-end">
+          <button class="btn btn-warning fw-semibold" (click)="guardarConfiguracion()">
+            <i class="bi bi-save me-1"></i> Guardar Configuración Global
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

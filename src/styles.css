@@ -1,1 +1,36 @@
 /* You can add global styles to this file, and also import other style files */
+:root {
+  --color-primario: #0f172a;      /* Azul pizarra oscuro (ingeniería) */
+  --color-secundario: #1e293b;    /* Gris azulado */
+  --color-acento: #eab308;        /* Amarillo eléctrico */
+  --color-acento-hover: #ca8a04;
+  --color-fondo: #f1f5f9;         /* Gris claro técnico */
+}
+
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-fondo);
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  color: #1e293b;
+}
+
+/* Scrollbars estilizados para el editor CAD y paneles */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #e2e8f0;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94a3b8;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
