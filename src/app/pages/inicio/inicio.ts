@@ -3,7 +3,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { ProyectoService } from '../../services/proyecto';
 import { CalculoMaterialService } from '../../services/calculo-material';
-import { Proyecto } from '../../models/modelos';
+import { Proyecto, EstadoProyecto } from '../../models/modelos';
 import { ProyectoCard } from '../../components/proyecto-card/proyecto-card';
 
 @Component({

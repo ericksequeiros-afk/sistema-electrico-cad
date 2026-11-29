@@ -1,23 +1,24 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe, NgClass, TitleCasePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Proyecto, EstadoProyecto } from '../../models/modelos';
 
 @Component({
   selector: 'app-proyecto-card',
-  imports: [RouterLink, CurrencyPipe, DatePipe, DecimalPipe, FormsModule],
+  imports: [DatePipe, DecimalPipe, NgClass, TitleCasePipe, FormsModule],
   templateUrl: './proyecto-card.html',
   styleUrl: './proyecto-card.css'
 })
 export class ProyectoCard {
   @Input({ required: true }) proyecto!: Proyecto;
-  @Output() eliminar = new EventEmitter<number>();
+  @Output() verDetalle = new EventEmitter<number>();
+  @Output() abrirEditor = new EventEmitter<number>();
+  @Output() eliminarProyecto = new EventEmitter<Proyecto>();
   @Output() cambiarEstado = new EventEmitter<{ id: number; estado: EstadoProyecto }>();
 
   estados: EstadoProyecto[] = ['En diseño', 'En proceso', 'Calculado', 'Finalizado', 'Cancelado'];
 
-  getClaseEstado(estado: EstadoProyecto): string {
+  obtenerClaseEstado(estado: EstadoProyecto): string {
     const mapa: Record<EstadoProyecto, string> = {
       'En diseño': 'bg-info text-dark',
       'En proceso': 'bg-warning text-dark',
@@ -32,12 +33,6 @@ export class ProyectoCard {
     if (this.proyecto.id) {
       this.proyecto.estado = nuevoEstado;
       this.cambiarEstado.emit({ id: this.proyecto.id, estado: nuevoEstado });
-    }
-  }
-
-  onEliminar() {
-    if (this.proyecto.id) {
-      this.eliminar.emit(this.proyecto.id);
     }
   }
 }
